@@ -10,24 +10,21 @@ Java 8's functional interfaces (`Function`, `Supplier`, etc) don't allow checked
 
 ```java
 someStream.forEach(obj -> {
-    
+    try {
+        SomeMethod.whichThrowsException();
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
 });
-
-```java
-// ERROR: Can't use any method which throws a checked exception as a java.util.function.*
-someStream.forEach(SomeMethod::whichThrowsException)
 ```
 
-With Durian:
+Durian adds the `ErrorHandler` class, which allows us to write `someStream.forEach(ErrorHandler.asRuntime().wrap(SomeMethod::whichThrowsException))`.
 
-```java
-// Durian includes several default ErrorHandlers, and it's easy to provide your own
-someStream.forEach(ErrorHandler.log().wrap(SomeMethod::whichThrowsException))
-```
+Durian provides other handlers as well, such as `log`, `ignore`, and `dialog`.
 
 ## Tree streams
 
-Provide a `Function<T, List<T>>`, and Durian can help you iterate over this tree using the Javva 8 Streams api.
+Provide a `Function<T, List<T>>`, and Durian can help you iterate over this tree using the Java 8 Streams api.
 
 ```java
 TreeStream.breadthFirst(node -> node.getChildren(), node)
